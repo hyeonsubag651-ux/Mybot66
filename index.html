@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Paradise | Mint Tech</title>
+    <style>
+        body { margin: 0; background: #000; color: #0f0; font-family: 'Courier New', Courier, monospace; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        #screen { flex: 1; padding: 20px; overflow-y: auto; font-size: 1rem; line-height: 1.6; }
+        #input-area { background: #111; padding: 15px; border-top: 1px solid #333; display: flex; }
+        input { flex: 1; background: transparent; border: none; color: #0f0; outline: none; font-size: 1rem; }
+        .system-msg { color: #888; font-style: italic; margin-bottom: 10px; }
+        .error-msg { color: #f00; font-weight: bold; background: #300; padding: 5px; animation: flash 0.1s infinite; }
+        @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        /* 시스템 붕괴 연출 */
+        .glitch { color: #fff; text-shadow: 2px 2px #f0f, -2px -2px #0ff; }
+    </style>
+</head>
+<body>
+
+<div id="screen">
+    <div class="system-msg">[MINT TECH LOG: 시스템이 활성화되었습니다]</div>
+    <div class="system-msg">명령어를 입력하세요: /게임시작</div>
+</div>
+
+<div id="input-area">
+    <span>> </span>
+    <input type="text" id="userInput" autofocus onkeypress="handleEnter(event)">
+</div>
+
+<script>
+    let status = "START";
+    const screen = document.getElementById('screen');
+    const input = document.getElementById('userInput');
+
+    function print(text, type = '') {
+        const div = document.createElement('div');
+        div.className = type;
+        div.innerHTML = text.replace(/\n/g, '<br>');
+        screen.appendChild(div);
+        screen.scrollTop = screen.scrollHeight;
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') {
+            const msg = input.value.trim();
+            input.value = '';
+            process(msg);
+        }
+    }
+
+    async function process(msg) {
+        if (msg === "/리셋") {
+            location.reload();
+            return;
+        }
+
+        if (status === "START" && msg === "/게임시작") {
+            print("평범하게 데이트를 즐기고 있다.\n햇살은 따스하고 사람들의 웃음소리가 들린다.");
+            status = "WAITING";
+            await new Promise(r => setTimeout(r, 1500));
+            print("놀이동산에서 잠시 한눈을 판 사이, 여자친구를 잃어버렸다.\n\n어?\n\n어딨어?", "glitch");
+            print("\n[선택지: /찾기]");
+            status = "STEP1";
+        }
+
+        else if (status === "STEP1" && msg === "/찾기") {
+            print("어딨어?\n\n계속 찾으시겠습니까?\n\n[선택지: /계속찾기]");
+            status = "STEP2";
+        }
+
+        else if (status === "STEP2" && msg === "/계속찾기") {
+            print("S̷Y̷S̷T̷E̷M̷ ̷E̷R̷R̷O̷R̷\n\n치명적인 오류가 발생하여 앱을 종료합니다.", "error-msg");
+            document.body.style.background = "#300";
+            status = "CRASHED";
+            input.placeholder = "다시 실행하려면 아무거나 입력...";
+        }
+
+        else if (status === "CRASHED") {
+            document.body.style.background = "#000";
+            print("......다시 키니...?", "glitch");
+            await new Promise(r => setTimeout(r, 2000));
+            print("여자친구의 머리가 헝클어져 있고 코피가 나고.. 처참했다.");
+            await new Promise(r => setTimeout(r, 1000));
+            print("\n[선택지: /때린다]");
+            status = "HIT_STAGE";
+        }
+
+        else if (status === "HIT_STAGE" && msg === "/때린다") {
+            print("퍽! 퍽!\n(불쾌한 구타음이 울려 퍼진다)");
+            await new Promise(r => setTimeout(r, 1500));
+            print("\"잘못했어.. 살려줘.....! 제발...!\"", "glitch");
+            
+            // 웹앱 특성상 파일 시스템 직접 접근이 제한되므로 '비밀 파일' 연출
+            let fileName = "official.lu3cxdm1.sys"; 
+            print("\n선택지가 나타났다.\n\n[선택지: /발로걷어차기 /" + fileName + "]");
+            status = "FINAL";
+            window.tempFile = fileName;
+        }
+
+        else if (status === "FINAL") {
+            if (msg === "/발로걷어차기") {
+                print("퍽...!\n여친은 죽었다.\n\nDigital Paradise - Game Over", "error-msg");
+                status = "DEAD";
+            } else if (msg === "/" + window.tempFile) {
+                print("시스템 파일 '" + window.tempFile + "'을 건넸습니다.");
+                await new Promise(r => setTimeout(r, 1500));
+                print("여친이 눈을 뜨며 당신을 봅니다. \"살려줘... 제발...!\"", "glitch");
+                print("\n[MINT TECH: 데이터 복구 성공]");
+                status = "CLEAR";
+            }
+        }
+    }
+</script>
+</body>
+</html>
+
